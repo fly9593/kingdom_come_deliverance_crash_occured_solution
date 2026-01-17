@@ -1,6 +1,7 @@
 import os
 import configparser
 import re
+import shutil
 from pathlib import Path
 
 
@@ -12,24 +13,35 @@ def expand_env_vars(path):
 
 
 def delete_shaders_files(shaders_dir):
-    """删除shaders_dir路径下的所有文件"""
+    """删除shaders_dir路径下的所有文件及文件夹"""
+    # 解析路径中的环境变量
+    shaders_dir = expand_env_vars(shaders_dir)
     shaders_path = Path(shaders_dir)
 
     if not shaders_path.exists():
         print(f"警告：shaders目录不存在: {shaders_dir}")
         return
 
-    files_deleted = 0
-    for file_path in shaders_path.iterdir():
-        if file_path.is_file():
-            try:
-                file_path.unlink()
-                print(f"已删除shaders文件: {file_path.name}")
-                files_deleted += 1
-            except Exception as e:
-                print(f"删除文件失败 {file_path.name}: {e}")
+    # shaders目录必须以"shaders"结尾，如果不是，则返回
+    if not shaders_path.name.endswith("shaders"):
+        print(f"警告：shaders目录必须以'shaders'结尾: {shaders_dir}")
+        return
 
-    print(f"共删除了 {files_deleted} 个shaders文件")
+    items_deleted = 0
+    # 遍历目录中的所有项目（包括文件和子目录）
+    for item_path in shaders_path.iterdir():
+        try:
+            if item_path.is_file():
+                item_path.unlink()  # 删除文件
+                print(f"已删除shaders文件: {item_path.name}")
+            elif item_path.is_dir():
+                shutil.rmtree(item_path)  # 删除整个目录树
+                print(f"已删除shaders文件夹: {item_path.name}")
+            items_deleted += 1
+        except Exception as e:
+            print(f"删除项目失败 {item_path.name}: {e}")
+
+    print(f"共删除了 {items_deleted} 个shaders项目（文件/文件夹）")
 
 
 def process_save_files(saves_dir, autosave_count, save_count):
@@ -44,7 +56,7 @@ def process_save_files(saves_dir, autosave_count, save_count):
     autosave_pattern = r'autosave(\d+)\.whs'
     autosave_files = []
 
-    # 查找save文件 (格式: save3493{数字}.whs)
+    # 查找save文件 (格式: save{数字}.whs)
     save_pattern = r'save(\d+)\.whs'
     save_files = []
 
@@ -140,3 +152,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
