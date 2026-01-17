@@ -4,6 +4,13 @@ import re
 from pathlib import Path
 
 
+def expand_env_vars(path):
+    """展开路径中的环境变量"""
+    # 先用 os.path.expandvars 展开环境变量
+    expanded_path = os.path.expandvars(path)
+    return expanded_path
+
+
 def delete_shaders_files(shaders_dir):
     """删除shaders_dir路径下的所有文件"""
     shaders_path = Path(shaders_dir)
@@ -94,8 +101,8 @@ def process_save_files(saves_dir, autosave_count, save_count):
 
 def main():
     """主函数"""
-    # 读取配置文件
-    config = configparser.ConfigParser()
+    # 读取配置文件，禁用插值以避免 % 符号被解释
+    config = configparser.ConfigParser(interpolation=None)
     config.read('config.ini', encoding='utf-8')
 
     # 获取配置项
@@ -105,6 +112,10 @@ def main():
     delete_saves = config.getboolean('common', 'delete_saves', fallback=False)
     autosave_count = config.getint('common', 'autosave_count')
     save_count = config.getint('common', 'save_count')
+
+    # 解析路径中的环境变量
+    saves_dir = expand_env_vars(saves_dir)
+    shaders_dir = expand_env_vars(shaders_dir)
 
     print("开始处理文件...")
     print(f"shaders_dir: {shaders_dir}")
