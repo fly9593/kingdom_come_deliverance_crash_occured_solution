@@ -1,0 +1,129 @@
+import os
+import configparser
+import re
+from pathlib import Path
+
+
+def delete_shaders_files(shaders_dir):
+    """删除shaders_dir路径下的所有文件"""
+    shaders_path = Path(shaders_dir)
+
+    if not shaders_path.exists():
+        print(f"警告：shaders目录不存在: {shaders_dir}")
+        return
+
+    files_deleted = 0
+    for file_path in shaders_path.iterdir():
+        if file_path.is_file():
+            try:
+                file_path.unlink()
+                print(f"已删除shaders文件: {file_path.name}")
+                files_deleted += 1
+            except Exception as e:
+                print(f"删除文件失败 {file_path.name}: {e}")
+
+    print(f"共删除了 {files_deleted} 个shaders文件")
+
+
+def process_save_files(saves_dir, autosave_count, save_count):
+    """处理saves_dir下的存档文件"""
+    saves_path = Path(saves_dir)
+
+    if not saves_path.exists():
+        print(f"警告：存档目录不存在: {saves_dir}")
+        return
+
+    # 查找autosave文件 (格式: autosave{数字}.whs)
+    autosave_pattern = r'autosave(\d+)\.whs'
+    autosave_files = []
+
+    # 查找save文件 (格式: save3493{数字}.whs)
+    save_pattern = r'save(\d+)\.whs'
+    save_files = []
+
+    for file_path in saves_path.iterdir():
+        if file_path.is_file() and file_path.suffix.lower() == '.whs':
+            filename = file_path.name
+
+            # 检查是否为autosave文件
+            match = re.match(autosave_pattern, filename)
+            if match:
+                number = int(match.group(1))
+                autosave_files.append((number, file_path))
+
+            # 检查是否为save文件
+            match = re.match(save_pattern, filename)
+            if match:
+                number = int(match.group(1))
+                save_files.append((number, file_path))
+
+    # 按数字排序
+    autosave_files.sort(key=lambda x: x[0])
+    save_files.sort(key=lambda x: x[0])
+
+    # 处理autosave文件（如果数量超过限制，则删除数字较小的）
+    if len(autosave_files) > autosave_count:
+        files_to_delete = len(autosave_files) - autosave_count
+        print(f"autosave文件数量: {len(autosave_files)}, 保留: {autosave_count}, 需要删除: {files_to_delete}")
+
+        for i in range(files_to_delete):
+            file_to_delete = autosave_files[i][1]
+            try:
+                file_to_delete.unlink()
+                print(f"已删除autosave文件: {file_to_delete.name}")
+            except Exception as e:
+                print(f"删除autosave文件失败 {file_to_delete.name}: {e}")
+    else:
+        print(f"autosave文件数量: {len(autosave_files)}, 未超过限制 {autosave_count}")
+
+    # 处理save文件（如果数量超过限制，则删除数字较小的）
+    if len(save_files) > save_count:
+        files_to_delete = len(save_files) - save_count
+        print(f"save文件数量: {len(save_files)}, 保留: {save_count}, 需要删除: {files_to_delete}")
+
+        for i in range(files_to_delete):
+            file_to_delete = save_files[i][1]
+            try:
+                file_to_delete.unlink()
+                print(f"已删除save文件: {file_to_delete.name}")
+            except Exception as e:
+                print(f"删除save文件失败 {file_to_delete.name}: {e}")
+    else:
+        print(f"save文件数量: {len(save_files)}, 未超过限制 {save_count}")
+
+
+def main():
+    """主函数"""
+    # 读取配置文件
+    config = configparser.ConfigParser()
+    config.read('config.ini')
+
+    # 获取配置项
+    saves_dir = config.get('common', 'saves_dir')
+    shaders_dir = config.get('common', 'shaders_dir')
+    autosave_count = config.getint('common', 'autosave_count')
+    save_count = config.getint('common', 'save_count')
+    delete_shaders = config.getboolean('common', 'delete_shaders', fallback=True)
+    delete_saves = config.getboolean('common', 'delete_saves', fallback=False)
+
+    print("开始处理文件...")
+    print(f"saves_dir: {saves_dir}")
+    print(f"shaders_dir: {shaders_dir}")
+    print(f"autosave_count: {autosave_count}")
+    print(f"save_count: {save_count}")
+
+    # 删除shaders目录下的所有文件
+    if delete_shaders:
+        print("正在删除shaders目录下的所有文件...")
+        delete_shaders_files(shaders_dir)
+
+    # 处理saves目录下的存档文件
+    if delete_saves:
+        print("正在处理saves目录下的存档文件...")
+        process_save_files(saves_dir, autosave_count, save_count)
+
+    print("文件处理完成！")
+
+
+if __name__ == '__main__':
+    main()
