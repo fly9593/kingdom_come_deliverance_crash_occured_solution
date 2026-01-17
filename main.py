@@ -96,19 +96,21 @@ def main():
     """主函数"""
     # 读取配置文件
     config = configparser.ConfigParser()
-    config.read('config.ini')
+    config.read('config.ini', encoding='utf-8')
 
     # 获取配置项
     saves_dir = config.get('common', 'saves_dir')
     shaders_dir = config.get('common', 'shaders_dir')
-    autosave_count = config.getint('common', 'autosave_count')
-    save_count = config.getint('common', 'save_count')
     delete_shaders = config.getboolean('common', 'delete_shaders', fallback=True)
     delete_saves = config.getboolean('common', 'delete_saves', fallback=False)
+    autosave_count = config.getint('common', 'autosave_count')
+    save_count = config.getint('common', 'save_count')
 
     print("开始处理文件...")
-    print(f"saves_dir: {saves_dir}")
     print(f"shaders_dir: {shaders_dir}")
+    print(f"saves_dir: {saves_dir}")
+    print(f"delete_shaders: {delete_shaders}")
+    print(f"delete_saves: {delete_saves}")
     print(f"autosave_count: {autosave_count}")
     print(f"save_count: {save_count}")
 
