@@ -2,6 +2,7 @@ import os
 import configparser
 import re
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -15,7 +16,6 @@ def expand_env_vars(path):
 def delete_shaders_files(shaders_dir):
     """删除shaders_dir路径下的所有文件及文件夹"""
     # 解析路径中的环境变量
-    shaders_dir = expand_env_vars(shaders_dir)
     shaders_path = Path(shaders_dir)
 
     if not shaders_path.exists():
@@ -51,6 +51,13 @@ def process_save_files(saves_dir, autosave_count, save_count):
     if not saves_path.exists():
         print(f"警告：存档目录不存在: {saves_dir}")
         return
+
+    if autosave_count < 5:
+        print(f"警告：autosave文件数量过少，请至少保留5个autosave文件: {autosave_count}")
+        autosave_count = 5
+    if save_count < 5:
+        print(f"警告：save文件数量过少，请至少保留5个save文件: {save_count}")
+        save_count = 5
 
     # 查找autosave文件 (格式: autosave{数字}.whs)
     autosave_pattern = r'autosave(\d+)\.whs'
@@ -122,8 +129,8 @@ def main():
     shaders_dir = config.get('common', 'shaders_dir')
     delete_shaders = config.getboolean('common', 'delete_shaders', fallback=True)
     delete_saves = config.getboolean('common', 'delete_saves', fallback=False)
-    autosave_count = config.getint('common', 'autosave_count')
-    save_count = config.getint('common', 'save_count')
+    autosave_count = config.getint('common', 'autosave_count', fallback=sys.maxsize)
+    save_count = config.getint('common', 'save_count', fallback=sys.maxsize)
 
     # 解析路径中的环境变量
     saves_dir = expand_env_vars(saves_dir)
