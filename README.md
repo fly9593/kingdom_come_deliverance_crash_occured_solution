@@ -11,4 +11,4 @@ config.ini是配置文件
 如果需要删除过多的存档，请手动修改为true  
 存档分为手动存档和自动存档，格式分别是save{序号}.whs和autosave{序号}.whs  
 删除存档时，会根据配置文件中的save_count和autosave_count，删除多余的存档，先删除序号最小的存档。  
-为了安全性考虑，最少保留5个手动存档和自动存档，shaders_dir必须以“shaders_dir”结尾。  
+为了安全性考虑，最少保留5个手动存档和5个自动存档，配置文件中的shaders_dir必须以"shaders"结尾。  
